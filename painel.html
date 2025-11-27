@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Painel PRO v2 — Checklist da Frota</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* =========================
+     THEME & RESET
+     ========================= */
+      :root {
+        --primary: #005ce6;
+        --accent: #00c6fb;
+        --bg: #f4f8ff;
+        --card: #ffffff;
+        --muted: #6b7280;
+        --text: #0f172a;
+        --radius: 14px;
+        --shadow: 0 10px 30px rgba(16, 24, 40, 0.06);
+        --glass: rgba(255, 255, 255, 0.6);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1724;
+          --card: #0b1220;
+          --muted: #9aa3b2;
+          --text: #e6eef8;
+          --shadow: 0 10px 30px rgba(2, 6, 23, 0.6);
+          --glass: rgba(20, 24, 32, 0.5);
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto,
+          "Helvetica Neue", Arial;
+        background: linear-gradient(180deg, var(--bg), #eff6ff 400px);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* =========================
+     HEADER
+     ========================= */
+      header.app-header {
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        padding: 18px 16px;
+        color: white;
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+      .brand {
+        max-width: 1250px;
+        margin: 0 auto;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .brand h1 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+      .brand .subtitle {
+        opacity: 0.9;
+        font-weight: 500;
+        font-size: 0.9rem;
+        margin-left: 6px;
+      }
+
+      /* =========================
+     CONTAINER
+     ========================= */
+      .wrap {
+        max-width: 1250px;
+        margin: 22px auto;
+        padding: 0 16px 60px;
+      }
+
+      /* =========================
+     CARDS GRID
+     ========================= */
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+      .card:hover {
+        transform: translateY(-6px);
+      }
+      .card .icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.04),
+          rgba(0, 0, 0, 0.02)
+        );
+        flex-shrink: 0;
+      }
+      .card .meta {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .card .value {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--primary);
+      }
+
+      /* small helper for subtitle */
+      .muted {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      /* =========================
+     FILTER BAR
+     ========================= */
+      .filter-bar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+      .filter {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 10px 12px;
+        box-shadow: var(--shadow);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .filter select,
+      .filter input[type="date"],
+      .filter button {
+        border: 0;
+        background: transparent;
+        font-size: 0.95rem;
+        color: var(--text);
+        outline: none;
+      }
+      .filter .label {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-right: 6px;
+      }
+
+      .btn {
+        background: var(--primary);
+        color: white;
+        border-radius: 10px;
+        padding: 8px 12px;
+        box-shadow: none;
+        cursor: pointer;
+        border: 0;
+        font-weight: 600;
+      }
+      .btn.secondary {
+        background: transparent;
+        color: var(--primary);
+        border: 1px solid rgba(0, 92, 230, 0.12);
+      }
+
+      /* =========================
+     TABLE WRAPPER
+     ========================= */
+      .table-wrap {
+        background: var(--card);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: box-shadow 0.18s ease;
+      }
+
+      .table-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.01), transparent);
+      }
+      .table-top .left {
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .table-top .right {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 760px;
+      }
+      thead tr {
+        background: var(--primary);
+        color: white;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+      th,
+      td {
+        padding: 12px 14px;
+        text-align: center;
+        font-size: 0.95rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+      }
+      th {
+        font-weight: 600;
+        letter-spacing: 0.4px;
+      }
+      tbody tr:hover {
+        background: linear-gradient(
+          90deg,
+          rgba(0, 92, 230, 0.06),
+          rgba(255, 255, 255, 0)
+        );
+        transform: translateY(0);
+      }
+      td.left {
+        text-align: left;
+      }
+      td.right {
+        text-align: right;
+      }
+
+      /* scrolls */
+      .table-scroll {
+        overflow: auto;
+        max-height: 58vh;
+      }
+
+      /* empty state */
+      .empty {
+        padding: 28px;
+        text-align: center;
+        color: var(--muted);
+      }
+
+      /* =========================
+     SKELETON LOADING
+     ========================= */
+      .skeleton {
+        background: linear-gradient(
+          90deg,
+          #e8eefc 0%,
+          #f4f8ff 50%,
+          #e8eefc 100%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.6s linear infinite;
+        height: 14px;
+        border-radius: 8px;
+      }
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      /* =========================
+     FOOTER
+     ========================= */
+      footer {
+        margin-top: 18px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      /* =========================
+     RESPONSIVE
+     ========================= */
+      @media (max-width: 900px) {
+        .brand {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+        }
+        th,
+        td {
+          padding: 10px;
+        }
+        .table-top {
+          flex-direction: column;
+          gap: 8px;
+          align-items: flex-start;
+        }
+        .table-scroll {
+          max-height: 50vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <!-- small logo SVG -->
+          <svg
+            width="40"
+            height="40"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden
+          >
+            <rect
+              x="2"
+              y="2"
+              width="20"
+              height="20"
+              rx="6"
+              fill="rgba(255,255,255,0.15)"
+            />
+            <path
+              d="M6 12h12M6 8h8M6 16h8"
+              stroke="white"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div>
+            <h1 style="margin: 0">Painel PRO v2 — Checklist da Frota</h1>
+            <div
+              class="subtitle"
+              style="font-size: 0.9rem; color: rgba(255, 255, 255, 0.92)"
+            >
+              Visão diária · Segurança ARN
+            </div>
+          </div>
+        </div>
+
+        <div
+          style="
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+          "
+        >
+          <div style="font-weight: 600; color: rgba(255, 255, 255, 0.95)">
+            Data:
+          </div>
+          <div
+            id="headerDate"
+            style="font-weight: 700; color: rgba(255, 255, 255, 0.95)"
+          ></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- CARDS -->
+      <section class="cards" aria-label="KPIs do dia">
+        <article class="card" aria-hidden="false">
+          <div class="icon" aria-hidden>
+            <!-- driver icon -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 12a3 3 0 100-6 3 3 0 000 6z"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="meta">Motoristas ativos hoje</div>
+            <div class="value" id="kpiDrivers">—</div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="icon" aria-hidden>
+            <!-- vehicle icon -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M3 12h18v4a2 2 0 01-2 2h-1a1 1 0 01-1-1v-1H8v1a1 1 0 01-1 1H6a2 2 0 01-2-2v-4z"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M5 12V8a3 3 0 013-3h8a3 3 0 013 3v4"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="meta">Veículos utilizados</div>
+            <div class="value" id="kpiVehicles">—</div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="icon" aria-hidden>
+            <!-- issue icon -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 8v4"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <path
+                d="M12 16h.01"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="meta">Alterações registradas</div>
+            <div class="value" id="kpiIssues">—</div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="icon" aria-hidden>
+            <!-- avg km icon -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M3 12h18"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+              <path
+                d="M12 3v18"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="meta">Média KM por veículo</div>
+            <div class="value" id="kpiAvgKm">—</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- FILTERS -->
+      <section class="filter-bar" aria-label="Filtros do dia">
+        <div class="filter" style="min-width: 220px">
+          <div class="label">Data</div>
+          <input
+            type="date"
+            id="filterDate"
+            title="Filtrar por data (padrão: hoje)"
+          />
+        </div>
+
+        <div class="filter">
+          <div class="label">Motorista</div>
+          <select id="filterDriver">
+            <option value="">Todos os motoristas</option>
+          </select>
+        </div>
+
+        <div class="filter">
+          <div class="label">Veículo</div>
+          <select id="filterVehicle">
+            <option value="">Todos os veículos</option>
+          </select>
+        </div>
+
+        <div class="filter" style="min-width: 180px">
+          <div class="label">Alteração</div>
+          <select id="filterIssue">
+            <option value="">Todas</option>
+            <option value="comProblema">Com problema</option>
+            <option value="semProblema">Sem problema</option>
+          </select>
+        </div>
+
+        <div style="margin-left: auto; display: flex; gap: 8px">
+          <button class="btn secondary" id="btnReset">Limpar</button>
+          <button class="btn" id="btnRefresh">Atualizar</button>
+        </div>
+      </section>
+
+      <!-- TABLE -->
+      <section class="table-wrap" aria-label="Registros do dia">
+        <div class="table-top">
+          <div class="left">Registros</div>
+          <div class="right muted" id="tableInfo">
+            — registros · Exibindo: hoje
+          </div>
+        </div>
+
+        <div class="table-scroll" id="tableScroll">
+          <table role="table" aria-label="Lista de checklists">
+            <thead>
+              <tr>
+                <th>Data / Hora</th>
+                <th>Motorista</th>
+                <th>Veículo</th>
+                <th>KM Inicial</th>
+                <th>KM Final</th>
+                <th>KM do Dia</th>
+                <th>Alteração / Observação</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <tr>
+                <td colspan="7" class="empty">
+                  <div
+                    class="skeleton"
+                    style="width: 50%; margin: 0 auto; height: 14px"
+                  ></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>Segurança ARN · Desenvolvido por Edson Garcia</footer>
+    </main>
+
+    <script>
+      /*
+  Versão PRO v2 — Painel diário
+  - Mantive a estrutura de dados esperada (date, driver, vehicle, kmStart, kmEnd, issue)
+  - Altere apenas API_URL abaixo para seu endpoint
+  - Sem login/senha
+*/
+
+      const API_URL =
+        "https://script.google.com/macros/s/AKfycbzGpOk5BLIVPRLyBwazofi_pYJAhEAzTL2e7yGDXIK4vHqcgdKeJ_BGHo_G79g7CNUajQ/exec";
+
+      const tbody = document.getElementById("tbody");
+      const kpiDrivers = document.getElementById("kpiDrivers");
+      const kpiVehicles = document.getElementById("kpiVehicles");
+      const kpiIssues = document.getElementById("kpiIssues");
+      const kpiAvgKm = document.getElementById("kpiAvgKm");
+      const headerDate = document.getElementById("headerDate");
+      const tableInfo = document.getElementById("tableInfo");
+
+      const filterDate = document.getElementById("filterDate");
+      const filterDriver = document.getElementById("filterDriver");
+      const filterVehicle = document.getElementById("filterVehicle");
+      const filterIssue = document.getElementById("filterIssue");
+      const btnReset = document.getElementById("btnReset");
+      const btnRefresh = document.getElementById("btnRefresh");
+
+      let rawData = [];
+      let visibleData = [];
+
+      // helper: format yyyy-mm-dd
+      function toDateKey(d) {
+        if (!d) return null;
+        const dt = new Date(d);
+        return (
+          dt.getFullYear() +
+          "-" +
+          String(dt.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(dt.getDate()).padStart(2, "0")
+        );
+      }
+      function formatDateTime(d) {
+        try {
+          return new Date(d).toLocaleString("pt-BR");
+        } catch (e) {
+          return d;
+        }
+      }
+      function todayKey() {
+        return toDateKey(new Date());
+      }
+      function safeNum(v) {
+        const n = Number(v);
+        return isNaN(n) ? null : n;
+      }
+
+      // init date input to today
+      (function initDate() {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        filterDate.value = `${yyyy}-${mm}-${dd}`;
+        headerDate.textContent = new Date().toLocaleDateString("pt-BR");
+      })();
+
+      // show skeleton while loading
+      function showLoading() {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty"><div class="skeleton" style="width:60%;margin:0 auto;height:16px"></div></td></tr>`;
+      }
+
+      // fetch data
+      async function fetchData() {
+        showLoading();
+        try {
+          const res = await fetch(API_URL);
+          const json = await res.json();
+          rawData = Array.isArray(json) ? json : json.records || [];
+          applyFiltersAndRender();
+        } catch (err) {
+          console.error(err);
+          tbody.innerHTML = `<tr><td colspan="7" class="empty">Erro ao carregar dados. Verifique o endpoint.</td></tr>`;
+          renderKPIs([]);
+        }
+      }
+
+      // apply date/motorist/vehicle/issue filters then render
+      function applyFiltersAndRender() {
+        const selDateKey = filterDate.value ? filterDate.value : todayKey();
+        // filter by selected date
+        let dayData = rawData.filter((r) => {
+          const dk = toDateKey(r.date);
+          return dk === selDateKey;
+        });
+
+        // populate driver/vehicle selects based on dayData
+        populateSelect(
+          filterDriver,
+          [...new Set(dayData.map((d) => d.driver).filter(Boolean))],
+          "Todos os motoristas"
+        );
+        populateSelect(
+          filterVehicle,
+          [...new Set(dayData.map((d) => d.vehicle).filter(Boolean))],
+          "Todos os veículos"
+        );
+
+        // apply driver/vehicle/issue filters
+        const driverVal = filterDriver.value;
+        const vehicleVal = filterVehicle.value;
+        const issueVal = filterIssue.value;
+
+        visibleData = dayData.filter((r) => {
+          if (driverVal && r.driver !== driverVal) return false;
+          if (vehicleVal && r.vehicle !== vehicleVal) return false;
+          if (
+            issueVal === "comProblema" &&
+            (!r.issue || String(r.issue).trim() === "")
+          )
+            return false;
+          if (
+            issueVal === "semProblema" &&
+            r.issue &&
+            String(r.issue).trim() !== ""
+          )
+            return false;
+          return true;
+        });
+
+        renderTable(visibleData);
+        renderKPIs(dayData); // KPIs reflect whole day (before driver/vehicle filters), as requested
+      }
+
+      // populate select options
+      function populateSelect(selectEl, values, defaultLabel) {
+        const current = selectEl.value;
+        selectEl.innerHTML = "";
+        const opt0 = document.createElement("option");
+        opt0.value = "";
+        opt0.textContent = defaultLabel;
+        selectEl.appendChild(opt0);
+        values.sort().forEach((v) => {
+          const op = document.createElement("option");
+          op.value = v;
+          op.textContent = v;
+          selectEl.appendChild(op);
+        });
+        // preserve previous selection if still present
+        if ([...selectEl.options].some((o) => o.value === current))
+          selectEl.value = current;
+      }
+
+      // render KPI cards (based on dayData)
+      function renderKPIs(dayData) {
+        const uniqueDrivers = new Set(
+          dayData.map((d) => d.driver).filter(Boolean)
+        );
+        const uniqueVehicles = new Set(
+          dayData.map((d) => d.vehicle).filter(Boolean)
+        );
+        const issuesCount = dayData.filter(
+          (d) => d.issue && String(d.issue).trim() !== ""
+        ).length;
+
+        // average km per vehicle: compute km per record then group by vehicle and average across vehicles
+        const kmByVehicle = {};
+        dayData.forEach((d) => {
+          const ks = safeNum(d.kmStart);
+          const ke = safeNum(d.kmEnd);
+          if (ks !== null && ke !== null && ke >= ks) {
+            const km = ke - ks;
+            const v = d.vehicle || "__semVeiculo__";
+            if (!kmByVehicle[v]) kmByVehicle[v] = [];
+            kmByVehicle[v].push(km);
+          }
+        });
+        const vehicleAverages = Object.values(kmByVehicle).map(
+          (arr) => arr.reduce((a, b) => a + b, 0) / arr.length
+        );
+        const overallAvg = vehicleAverages.length
+          ? vehicleAverages.reduce((a, b) => a + b, 0) / vehicleAverages.length
+          : 0;
+
+        kpiDrivers.textContent = uniqueDrivers.size || "0";
+        kpiVehicles.textContent = uniqueVehicles.size || "0";
+        kpiIssues.textContent = issuesCount || "0";
+        kpiAvgKm.textContent = overallAvg
+          ? `${Number(overallAvg.toFixed(1))} km`
+          : "0 km";
+      }
+
+      // render table rows
+      function renderTable(rows) {
+        if (!rows || rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty">Nenhum checklist registrado para essa data / filtros.</td></tr>`;
+          tableInfo.textContent = `0 registros · Exibindo: ${
+            filterDate.value ? filterDate.value : "hoje"
+          }`;
+          return;
+        }
+        // build rows html
+        const html = rows
+          .map((r) => {
+            const dt = formatDateTime(r.date);
+            const driver = escapeHtml(r.driver || "");
+            const vehicle = escapeHtml(r.vehicle || "");
+            const kmStart =
+              r.kmStart !== undefined && r.kmStart !== null ? r.kmStart : "";
+            const kmEnd =
+              r.kmEnd !== undefined && r.kmEnd !== null ? r.kmEnd : "";
+            let kmDay = "";
+            if (kmStart !== "" && kmEnd !== "") {
+              const ks = safeNum(kmStart),
+                ke = safeNum(kmEnd);
+              if (ks !== null && ke !== null) {
+                const diff = ke - ks;
+                kmDay = diff < 0 ? `${diff} (verificar)` : diff;
+              }
+            }
+            const issue = escapeHtml(r.issue || "");
+            return `<tr>
+      <td class="left">${dt}</td>
+      <td>${driver}</td>
+      <td>${vehicle}</td>
+      <td class="right">${kmStart}</td>
+      <td class="right">${kmEnd}</td>
+      <td class="right"><strong>${kmDay}</strong></td>
+      <td class="left">${issue}</td>
+    </tr>`;
+          })
+          .join("");
+        tbody.innerHTML = html;
+        tableInfo.textContent = `${rows.length} registros · Exibindo: ${
+          filterDate.value ? filterDate.value : "hoje"
+        }`;
+      }
+
+      // small html escape
+      function escapeHtml(s) {
+        if (s === null || s === undefined) return "";
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      // events
+      filterDate.addEventListener("change", applyFiltersAndRender);
+      filterDriver.addEventListener("change", applyFiltersAndRender);
+      filterVehicle.addEventListener("change", applyFiltersAndRender);
+      filterIssue.addEventListener("change", applyFiltersAndRender);
+
+      btnReset.addEventListener("click", () => {
+        // reset filters to default (date -> today, selects -> empty)
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        filterDate.value = `${yyyy}-${mm}-${dd}`;
+        filterDriver.value = "";
+        filterVehicle.value = "";
+        filterIssue.value = "";
+        applyFiltersAndRender();
+      });
+
+      btnRefresh.addEventListener("click", fetchData);
+
+      // initial load
+      fetchData();
+    </script>
+  </body>
+</html>
